@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="アイテム所持数を時間と連動して減少させるタイマーアプリ">
+    <title>アイテム減少タイマー</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-effects">
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+        <div class="floating-orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📦</span>
+                <h1>アイテム減少タイマー</h1>
+            </div>
+            <p class="subtitle">時間経過でアイテムを自動消費</p>
+        </header>
+
+        <main class="main-content">
+            <!-- アイテム表示カード -->
+            <div class="item-display-card glass-card">
+                <div class="item-icon-wrapper">
+                    <div class="item-icon pulse-animation">
+                        <span id="itemEmoji">💎</span>
+                        <img id="itemImage" class="item-image" src="" alt="アイテム" style="display: none;">
+                    </div>
+                    <div class="glow-ring"></div>
+                </div>
+                <div class="item-count-wrapper">
+                    <span class="label">現在の所持数</span>
+                    <div class="item-count" id="currentCount">100</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <span class="initial-count" id="initialDisplay">初期値: 100</span>
+                </div>
+            </div>
+
+            <!-- 設定パネル -->
+            <div class="settings-panel glass-card">
+                <h2 class="section-title">
+                    <span class="title-icon">⚙️</span>
+                    設定
+                </h2>
+
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="initialCount">
+                            <span class="setting-icon">📊</span>
+                            初期所持数
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="initialCount" value="100" min="1" max="99999">
+                            <span class="unit">個</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <label for="decreaseAmount">
+                            <span class="setting-icon">📉</span>
+                            減少量
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="decreaseAmount" value="1" min="1" max="9999">
+                            <span class="unit">個/回</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <label for="intervalTime">
+                            <span class="setting-icon">⏱️</span>
+                            減少間隔
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="intervalTime" value="1" min="0.1" max="3600" step="0.1">
+                            <span class="unit">秒</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-item setting-item-full">
+                        <label for="itemEmojiSelect">
+                            <span class="setting-icon">🎨</span>
+                            アイテムアイコン
+                        </label>
+                        <div class="icon-selector-container">
+                            <div class="emoji-selector">
+                                <button type="button" class="emoji-btn active" data-emoji="💎">💎</button>
+                                <button type="button" class="emoji-btn" data-emoji="⭐">⭐</button>
+                                <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
+                                <button type="button" class="emoji-btn" data-emoji="🔮">🔮</button>
+                                <button type="button" class="emoji-btn" data-emoji="🪙">🪙</button>
+                                <button type="button" class="emoji-btn" data-emoji="⚡">⚡</button>
+                            </div>
+                            <div class="image-upload-section">
+                                <span class="or-divider">または</span>
+                                <div class="image-upload-wrapper">
+                                    <input type="file" id="iconImageInput" accept="image/*" class="image-input">
+                                    <label for="iconImageInput" class="image-upload-btn">
+                                        <span class="upload-icon">🖼️</span>
+                                        <span class="upload-text">画像を選択</span>
+                                    </label>
+                                    <span id="selectedFileName" class="selected-file-name"></span>
+                                    <button type="button" id="clearImageBtn" class="clear-image-btn"
+                                        style="display: none;">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- コントロールパネル -->
+            <div class="control-panel glass-card">
+                <div class="timer-status" id="timerStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">停止中</span>
+                </div>
+
+                <div class="time-displays">
+                    <div class="elapsed-time">
+                        <span class="elapsed-label">経過時間</span>
+                        <span class="elapsed-value" id="elapsedTime">00:00:00</span>
+                    </div>
+                    <div class="total-time">
+                        <span class="total-label">予測完了時間</span>
+                        <span class="total-value" id="totalTime">00:01:40</span>
+                    </div>
+                    <div class="remaining-time">
+                        <span class="remaining-label">残り時間</span>
+                        <span class="remaining-value" id="remainingTime">00:01:40</span>
+                    </div>
+                </div>
+
+                <div class="control-buttons">
+                    <button id="startBtn" class="btn btn-start">
+                        <span class="btn-icon">▶️</span>
+                        <span class="btn-text">開始</span>
+                    </button>
+                    <button id="pauseBtn" class="btn btn-pause" disabled>
+                        <span class="btn-icon">⏸️</span>
+                        <span class="btn-text">一時停止</span>
+                    </button>
+                    <button id="resetBtn" class="btn btn-reset">
+                        <span class="btn-icon">🔄</span>
+                        <span class="btn-text">リセット</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ログパネル -->
+            <div class="log-panel glass-card">
+                <h2 class="section-title">
+                    <span class="title-icon">📜</span>
+                    ログ
+                    <button id="clearLogBtn" class="clear-log-btn">クリア</button>
+                </h2>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry log-info">
+                        <span class="log-time">--:--:--</span>
+                        <span class="log-message">準備完了</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>アイテム減少タイマー v1.0</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
